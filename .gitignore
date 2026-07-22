@@ -1,0 +1,9 @@
+# Served files — don't commit the actual media
+storage/*
+!storage/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
