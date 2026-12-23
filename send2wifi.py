@@ -15,6 +15,7 @@ Press Ctrl-C to stop the server.
 import argparse
 import errno
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -24,7 +25,7 @@ from pathlib import Path
 from typing import Optional
 
 DEFAULT_PORT = 25005
-DEFAULT_DIRECTORY = Path(__file__).resolve().with_name("storage")
+PROJECT_DIR = Path(__file__).resolve().parent
 
 
 def local_ip() -> Optional[str]:
@@ -61,11 +62,11 @@ def print_qr(url: str) -> None:
             style = "ANSIUTF8" if sys.stdout.isatty() else "UTF8"
             subprocess.run(["qrencode", "-t", style, "-m", "4", url], check=True)
         except (OSError, subprocess.CalledProcessError):
-            print("Open the URL above, or install qrencode or qrcode for a QR code.")
+            print("Open the URL above, or run ./install.sh for a QR code.")
         return
     qr = qrcode.QRCode(border=4)
     qr.add_data(url)
-    qr.print_ascii(invert=True)
+    qr.print_ascii(tty=sys.stdout.isatty(), invert=True)
 
 
 def open_server(directory: Path, port: Optional[int]) -> ThreadingHTTPServer:
@@ -84,7 +85,7 @@ def open_server(directory: Path, port: Optional[int]) -> ThreadingHTTPServer:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Send files to a phone over Wi-Fi.")
     parser.add_argument(
-        "directory", nargs="?", type=Path, default=DEFAULT_DIRECTORY,
+        "directory", nargs="?", type=Path, default=PROJECT_DIR / "storage",
         help="folder to serve (default: storage next to this script)",
     )
     parser.add_argument(
@@ -115,4 +116,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # Keep the direct launch working without shell activation.
+    python = PROJECT_DIR / ".venv/bin/python"
+    if python.is_file() and Path(sys.executable) != python:
+        os.execv(python, [str(python), *sys.argv])
     main()

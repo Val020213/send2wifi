@@ -8,6 +8,22 @@ local Wi-Fi — no cables, no cloud, no accounts, no size limits.
 It serves a folder over HTTP on your LAN. Open the printed URL or scan the QR
 code on a device connected to the same Wi-Fi.
 
+## Installation
+
+For QR codes, run this once from the project folder on Linux or macOS.
+
+```bash
+./install.sh
+```
+
+The installer uses Python 3.9+ and `uv` if available, or Python's `venv` and
+`pip`. It installs `requirements.txt` into a local `.venv/`. The script uses
+that environment automatically. Run the installer again after dependency updates.
+
+You can also skip installation. The server uses Python's standard library and
+prints a URL. It can display a QR code if `qrcode` or `qrencode` is already
+available.
+
 ## Usage
 
 Put the files in `storage/` next to the script and run
@@ -32,13 +48,6 @@ To serve another folder or require a particular port, run
 ```
 
 If a port specified with `-p` is busy, the command exits with an error.
-
-## Requirements
-
-- `python3` (standard library only — for the built-in HTTP server).
-- The script automatically uses the Python `qrcode` package or the `qrencode`
-  command if available. Without either, open the printed URL or run
-  `uv run --with qrcode ./send2wifi.py` for a QR code.
 
 ## Notes
 
