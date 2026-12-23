@@ -5,41 +5,43 @@ local Wi-Fi — no cables, no cloud, no accounts, no size limits.
 
 ## How it works
 
-It serves a folder over HTTP on your LAN and prints a QR code. You scan the code
-with your phone (on the same Wi-Fi) and download the files from its browser.
+It serves a folder over HTTP on your LAN. Open the printed URL or scan the QR
+code on a device connected to the same Wi-Fi.
 
 ## Usage
 
-```bash
-./send2wifi.py                 # serve ./storage on port 8000
-./send2wifi.py ~/Videos        # serve a different folder
-./send2wifi.py ~/Videos -p 9000  # ...on a different port
-```
-
-To get the scannable QR code, run it with `uv` (installs `qrcode` on the fly):
+Put the files in `storage/` next to the script and run
 
 ```bash
-uv run --with qrcode ./send2wifi.py
+./send2wifi.py
 ```
 
-Without `qrcode` it still works — it just prints the URL for you to type.
+Keep the terminal open while downloading. The server uses port **25005** by
+default and automatically picks a free port if it's busy.
 
-Then on your phone:
-1. Scan the QR code (or type the printed `http://<ip>:<port>/` URL into a browser).
+1. On your phone, scan the QR code or open the printed URL, including
+   `http://` and the port.
 2. Tap a file to open it, or long-press → **Download** to save it.
+3. Press **Ctrl-C** on the computer to stop sharing.
 
-Press **Ctrl-C** to stop the server.
+To serve another folder or require a particular port, run
+
+```bash
+./send2wifi.py ~/Videos
+./send2wifi.py ~/Videos -p 9000
+```
+
+If a port specified with `-p` is busy, the command exits with an error.
 
 ## Requirements
 
 - `python3` (standard library only — for the built-in HTTP server).
-- Optional, for the QR code: the `qrcode` package (e.g. via `uv run --with qrcode`).
-  Without it the script still works — you just type the URL manually.
+- The script automatically uses the Python `qrcode` package or the `qrencode`
+  command if available. Without either, open the printed URL or run
+  `uv run --with qrcode ./send2wifi.py` for a QR code.
 
 ## Notes
 
 - Both devices must be on the **same Wi-Fi network**.
 - This exposes the served folder to anyone on that network while it runs, so
   don't run it on untrusted networks and stop it when you're done.
-- Drop the files you want to send into the `storage/` folder (or point the
-  script at any folder you like).
